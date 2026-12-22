@@ -10,6 +10,7 @@ interface InteractionPanelProps {
   onSendReaction: (emoji: string, label: string) => void
   onSendIceBreaker: (prompt: string, answer: string) => void
   onStartGame: (game: 'rps' | 'emoji' | 'trivia') => void
+  onStartTagBattle: () => void
   onClose: () => void
 }
 
@@ -31,6 +32,7 @@ export function InteractionPanel({
   onSendReaction,
   onSendIceBreaker,
   onStartGame,
+  onStartTagBattle,
   onClose,
 }: InteractionPanelProps) {
   const [selectedPrompt, setSelectedPrompt] = useState<string | null>(null)
@@ -117,15 +119,31 @@ export function InteractionPanel({
                 </button>
 
                 <button
+                  onClick={onStartTagBattle}
+                  className="card w-full p-4 flex items-center gap-4 text-left border border-radar-blip/20 hover:border-radar-blip/40 transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-full bg-radar-blip/20 flex items-center justify-center">
+                    <span className="text-xl">🏷️</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-body-medium text-white">Tag Battle</p>
+                    <p className="text-footnote text-obsidian-400">Tap to tag - first to 3 wins!</p>
+                  </div>
+                  <svg className="w-5 h-5 text-radar-blip" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+
+                <button
                   onClick={() => onStartGame('rps')}
                   className="card w-full p-4 flex items-center gap-4 text-left"
                 >
                   <div className="w-10 h-10 rounded-full bg-sunrise-400/20 flex items-center justify-center">
-                    <span className="text-xl">🎮</span>
+                    <span className="text-xl">✊</span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-body-medium text-white">Play a Game</p>
-                    <p className="text-footnote text-obsidian-400">Rock Paper Scissors</p>
+                    <p className="text-body-medium text-white">Rock Paper Scissors</p>
+                    <p className="text-footnote text-obsidian-400">Classic quick game</p>
                   </div>
                   <svg className="w-5 h-5 text-obsidian-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M9 18l6-6-6-6" />

@@ -30,3 +30,18 @@ export const DEFAULT_MAP_CENTER = {
   lat: 37.7749,
   lng: -122.4194,
 }
+
+// ===========================================
+// Tag Battle Game Constants
+// ===========================================
+export const XP_TAG_GAME_WIN = 30
+export const XP_TAG_GAME_LOSS = 15
+export const XP_TAG_GAME_TAG = 5 // Per successful tag landed
+
+export const TAG_GAME_INVITE_TIMEOUT = 30000 // 30 seconds
+export const TAG_GAME_COUNTDOWN_SECONDS = 3
+export const TAG_GAME_ROUNDS_TO_WIN = 3 // First to 3
+export const TAG_GAME_MAX_ROUNDS = 5
+export const TAG_GAME_STUN_DURATION = 500 // 500ms invulnerability after tagged
+export const TAG_GAME_POSITION_UPDATE_RATE = 33 // ~30fps
+export const TAG_GAME_HIT_RADIUS = 0.15 // Normalized hit detection radius

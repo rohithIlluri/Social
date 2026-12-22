@@ -113,6 +113,73 @@ export const haptics = {
       navigator.vibrate([8, 40, 8]);
     }
   },
+
+  // ===========================================
+  // Tag Battle Game Haptics
+  // ===========================================
+
+  /**
+   * Tag attempt - Quick feedback when tapping to tag
+   */
+  tagAttempt: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  },
+
+  /**
+   * Tag hit - Satisfying feedback on successful tag
+   */
+  tagHit: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate([15, 30, 15]);
+    }
+  },
+
+  /**
+   * Tag miss - Brief buzz on missed tag
+   */
+  tagMiss: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate(3);
+    }
+  },
+
+  /**
+   * Game countdown tick - Each 3-2-1 count
+   */
+  gameCountdown: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate(20);
+    }
+  },
+
+  /**
+   * Game win - Triumphant pattern
+   */
+  gameWin: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate([30, 50, 30, 50, 60]);
+    }
+  },
+
+  /**
+   * Game lose - Somber pattern
+   */
+  gameLose: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate([40, 100, 40]);
+    }
+  },
+
+  /**
+   * Got tagged - You were hit
+   */
+  gotTagged: () => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate([25, 20, 25]);
+    }
+  },
 };
 
 // Check if haptics are available

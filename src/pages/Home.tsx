@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MapView } from '@/components/map/MapView'
 import { RevealModal } from '@/components/encounters/RevealModal'
 import { EmptyState } from '@/components/common/EmptyState'
+import { TagBattleProvider, TagBattleOverlay, useTagBattle } from '@/components/game/TagBattle'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { useEncounters } from '@/hooks/useEncounters'
 import { useUserStore } from '@/store/userStore'
@@ -12,9 +13,11 @@ import { haptics } from '@/utils/haptics'
 import { sendReaction, getRevealLevel } from '@/services/interactions'
 import type { NearbyUser } from '@/types'
 
-export function Home() {
+// Inner component that uses TagBattle context
+function HomeContent() {
   const { user } = useUserStore()
   const { checkStreak } = useGameStore()
+  const { sendInvite: sendTagBattleInvite } = useTagBattle()
   // Use autoStart for automatic tracking with proper cleanup
   const { latitude, longitude, error, isTracking, startTracking } = useGeolocation({ autoStart: true })
   const { nearbyUsers } = useEncounters(latitude, longitude)
@@ -80,6 +83,12 @@ export function Home() {
   const handleCloseReveal = () => {
     setShowRevealModal(false)
   }
+
+  const handleStartTagBattle = useCallback((nearbyUser: NearbyUser) => {
+    setShowRevealModal(false)
+    sendTagBattleInvite(nearbyUser.id)
+    toast.success(`Tag Battle invite sent to ${nearbyUser.nickname || 'player'}!`)
+  }, [sendTagBattleInvite, toast])
 
   // Error state
   if (error) {
@@ -227,13 +236,26 @@ export function Home() {
         )}
       </AnimatePresence>
 
+      {/* Tag Battle game overlay */}
+      <TagBattleOverlay />
+
       {/* Reveal modal - opened when tapping a blip */}
       <RevealModal
         user={selectedUser}
         isOpen={showRevealModal}
         onClose={handleCloseReveal}
         onInteract={handleInteract}
+        onStartTagBattle={handleStartTagBattle}
       />
     </div>
+  )
+}
+
+// Main Home component with TagBattle provider
+export function Home() {
+  return (
+    <TagBattleProvider>
+      <HomeContent />
+    </TagBattleProvider>
   )
 }

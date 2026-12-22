@@ -134,3 +134,57 @@ export const ICE_BREAKERS = [
   'What\'s your superpower?',
   'Last thing that made you laugh?',
 ]
+
+// ===========================================
+// Tag Battle Game Types
+// ===========================================
+
+export type TagGamePhase = 'idle' | 'inviting' | 'waiting' | 'countdown' | 'playing' | 'round_end' | 'game_over'
+
+export interface TagGameInvite {
+  gameId: string
+  fromUserId: string
+  fromNickname: string
+  toUserId: string
+  timestamp: number
+  expiresAt: number // 30 second timeout
+}
+
+export interface TagGamePlayer {
+  userId: string
+  nickname: string
+  score: number // 0-3 (first to 3 wins)
+  position: { x: number; y: number } // Normalized -1 to 1
+  velocity: { x: number; y: number }
+  lastTagTime: number | null
+  isStunned: boolean // Brief invulnerability after being tagged
+}
+
+export interface TagGameState {
+  gameId: string
+  phase: TagGamePhase
+  players: {
+    me: TagGamePlayer
+    opponent: TagGamePlayer
+  }
+  currentRound: number // 1-5
+  roundStartTime: number | null
+  winnerId: string | null
+}
+
+export interface TagGameResult {
+  gameId: string
+  winnerId: string
+  loserId: string
+  finalScore: [number, number] // [myScore, opponentScore]
+  roundsPlayed: number
+  duration: number // milliseconds
+  xpEarned: number
+}
+
+// Tag Battle specific badges
+export const TAG_BATTLE_BADGES: Badge[] = [
+  { id: 'tag_champion', name: 'Tag Champion', description: 'Win 10 tag battles', icon: '🏆' },
+  { id: 'quick_draw', name: 'Quick Draw', description: 'Land a tag in under 500ms', icon: '⚡' },
+  { id: 'untouchable', name: 'Untouchable', description: 'Win a round without being tagged', icon: '🛡️' },
+]

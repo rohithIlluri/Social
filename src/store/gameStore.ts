@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { TagGameState, TagGameInvite, TagGameResult } from '@/types'
 
 interface GameStats {
   totalEncounters: number
@@ -11,13 +12,32 @@ interface GameStats {
   lastActiveDate: string | null
 }
 
-interface GameState extends GameStats {
+// Tag Battle specific stats
+interface TagBattleStats {
+  tagBattleWins: number
+  tagBattleLosses: number
+  totalTagsLanded: number
+  fastestTag: number | null // milliseconds
+}
+
+interface GameState extends GameStats, TagBattleStats {
+  // Tag Battle state
+  activeTagGame: TagGameState | null
+  pendingInvite: TagGameInvite | null
+
   // Actions
   incrementEncounters: () => void
   incrementInteractions: () => void
   recordGame: (won: boolean) => void
   checkStreak: () => void
   resetStats: () => void
+
+  // Tag Battle actions
+  setActiveTagGame: (game: TagGameState | null) => void
+  updateTagGameState: (updates: Partial<TagGameState>) => void
+  setPendingInvite: (invite: TagGameInvite | null) => void
+  recordTagBattleResult: (result: TagGameResult, won: boolean) => void
+  recordTagLanded: (reactionTime?: number) => void
 }
 
 const initialStats: GameStats = {
@@ -30,10 +50,20 @@ const initialStats: GameStats = {
   lastActiveDate: null,
 }
 
+const initialTagBattleStats: TagBattleStats = {
+  tagBattleWins: 0,
+  tagBattleLosses: 0,
+  totalTagsLanded: 0,
+  fastestTag: null,
+}
+
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       ...initialStats,
+      ...initialTagBattleStats,
+      activeTagGame: null,
+      pendingInvite: null,
 
       incrementEncounters: () => {
         set((state) => ({ totalEncounters: state.totalEncounters + 1 }))
@@ -79,10 +109,66 @@ export const useGameStore = create<GameState>()(
         }
       },
 
-      resetStats: () => set(initialStats),
+      resetStats: () => set({ ...initialStats, ...initialTagBattleStats }),
+
+      // ===========================================
+      // Tag Battle Actions
+      // ===========================================
+
+      setActiveTagGame: (game) => {
+        set({ activeTagGame: game })
+      },
+
+      updateTagGameState: (updates) => {
+        set((state) => ({
+          activeTagGame: state.activeTagGame
+            ? { ...state.activeTagGame, ...updates }
+            : null,
+        }))
+      },
+
+      setPendingInvite: (invite) => {
+        set({ pendingInvite: invite })
+      },
+
+      recordTagBattleResult: (_result, won) => {
+        set((state) => ({
+          gamesPlayed: state.gamesPlayed + 1,
+          gamesWon: won ? state.gamesWon + 1 : state.gamesWon,
+          tagBattleWins: won ? state.tagBattleWins + 1 : state.tagBattleWins,
+          tagBattleLosses: won ? state.tagBattleLosses : state.tagBattleLosses + 1,
+          activeTagGame: null,
+        }))
+      },
+
+      recordTagLanded: (reactionTime) => {
+        set((state) => ({
+          totalTagsLanded: state.totalTagsLanded + 1,
+          fastestTag:
+            reactionTime !== undefined
+              ? state.fastestTag === null
+                ? reactionTime
+                : Math.min(state.fastestTag, reactionTime)
+              : state.fastestTag,
+        }))
+      },
     }),
     {
       name: 'friendcatcher-game',
+      partialize: (state) => ({
+        // Persist stats but not active game state
+        totalEncounters: state.totalEncounters,
+        totalInteractions: state.totalInteractions,
+        gamesPlayed: state.gamesPlayed,
+        gamesWon: state.gamesWon,
+        currentStreak: state.currentStreak,
+        longestStreak: state.longestStreak,
+        lastActiveDate: state.lastActiveDate,
+        tagBattleWins: state.tagBattleWins,
+        tagBattleLosses: state.tagBattleLosses,
+        totalTagsLanded: state.totalTagsLanded,
+        fastestTag: state.fastestTag,
+      }),
     }
   )
 )

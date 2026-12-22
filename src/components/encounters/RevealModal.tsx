@@ -10,6 +10,7 @@ interface RevealModalProps {
   isOpen: boolean
   onClose: () => void
   onInteract: (user: NearbyUser) => void
+  onStartTagBattle?: (user: NearbyUser) => void
 }
 
 // Format distance for display
@@ -42,7 +43,7 @@ function getCtaText(stage: RevealStage): string {
  *
  * Shows progressive identity reveal with satisfying animations
  */
-export function RevealModal({ user, isOpen, onClose, onInteract }: RevealModalProps) {
+export function RevealModal({ user, isOpen, onClose, onInteract, onStartTagBattle }: RevealModalProps) {
   const [stage, setStage] = useState<RevealStage>('silhouette')
 
   // Update stage based on reveal level
@@ -179,16 +180,30 @@ export function RevealModal({ user, isOpen, onClose, onInteract }: RevealModalPr
                 )}
               </AnimatePresence>
 
-              {/* Action button */}
+              {/* Action buttons */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.4, ease: [0, 0, 0.2, 1] }}
-                className="mt-8"
+                className="mt-8 space-y-3"
               >
                 <Button onClick={handleInteract} className="w-full">
                   {getCtaText(stage)}
                 </Button>
+
+                {/* Tag Battle button */}
+                {onStartTagBattle && (
+                  <button
+                    onClick={() => {
+                      haptics.light()
+                      onStartTagBattle(user)
+                    }}
+                    className="w-full p-3 flex items-center justify-center gap-2 bg-radar-blip/10 hover:bg-radar-blip/20 border border-radar-blip/30 rounded-xl transition-colors"
+                  >
+                    <span className="text-lg">🏷️</span>
+                    <span className="text-callout text-radar-blip font-medium">Tag Battle</span>
+                  </button>
+                )}
               </motion.div>
 
               {/* Progress indicator */}
